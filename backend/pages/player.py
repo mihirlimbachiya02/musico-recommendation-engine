@@ -243,6 +243,7 @@ def render(actions):
                     )
                     if st.button("Play", key=f"result_{index}_{track['videoId']}", use_container_width=True):
                         st.session_state.selected_track = track
+                        st.session_state.scroll_to_now_playing = True
                         navigate_to(
                             "results",
                             query=st.session_state.results_query,
