@@ -1,0 +1,5 @@
+certifi==2025.11.12
+dnspython==2.7.0
+pymongo==4.11.1
+streamlit==1.51.0
+ytmusicapi==1.11.5

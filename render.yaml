@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: musico
+    runtime: python
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python run.py --server.address 0.0.0.0 --server.port $PORT --server.headless true --browser.gatherUsageStats false
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: MUSICO_ENV
+        value: production
+      - key: MUSICO_DEV_AUTH_BYPASS
+        value: "0"
+      - key: MONGO_URI
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GOOGLE_COOKIE_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_SERVER_METADATA_URL
+        value: https://accounts.google.com/.well-known/openid-configuration

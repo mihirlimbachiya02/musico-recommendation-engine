@@ -1,0 +1,594 @@
+{
+  "schema": "clarification-questions/v1",
+  "generated_at": "2026-12-01T07:25:00Z",
+  "user_input": "Implement the user's approved deployment architecture in the current workspace: split the existing Musico Streamlit application into a React + Vite frontend for Vercel and a Python FastAPI backend for Render. User explicitly chose split frontend/API, asked us to recommend a framework (use React + Vite) and chose to keep current requirements while adding missing deployment dependencies. Preserve existing behavior/features as completely as practical: Google sign-in, owner-scoped MongoDB persistence for saved tracks/playlists/recent history, YouTube Music search/trending/recommendations, artist/album detail, player/video embed, queue, tagging, filtering/sorting, playlists and responsive UI. Preserve current secure production semantics; do not enable development auth bypass by default. Add clear deployment configuration/docs for Render and Vercel, API CORS / public frontend URL config, environment variable templates and a minimal usable local development flow. Keep existing Streamlit files if needed for backwards compatibility, but make new deployment entrypoints clear. Do not inspect, print, commit, or modify .env, .streamlit/secrets.toml, or other secret values; do not commit anything. Do not add plan or tracking markdown files. Existing requirements.txt is UTF-16 and very broad; preserve its contents/encoding if feasible and include the API runtime dependencies in a clear, deployable way without shipping unrelated packages to Render. Build working code, tests/validation, and report exact files, behavior preserved/deferred, setup commands, and validation results. Stop after a coherent end-to-end migration; do not deploy externally or ask for credentials.",
+  "title": "Musico Streamlit to split web app",
+  "assessment_snapshot": {
+    "intro": "The workspace is a Python application with an existing Streamlit entrypoint and backend directory. The requested target is a separate Vercel frontend and Render API.",
+    "bullets": [
+      "Recon counted approximately 3,149 Python LOC; no Git repository was detected.",
+      "The user selected React + Vite for the frontend and Python FastAPI for the API.",
+      "The user specifically requires secure Google sign-in semantics and owner-scoped MongoDB persistence.",
+      "The request includes preserving the music discovery/player/library workflows, deployment configuration, env templates, and local development setup."
+    ]
+  },
+  "proposed_outcome": "Keep legacy Streamlit files for compatibility while introducing a deployable React + Vite frontend and FastAPI backend, with production-safe authentication, owner-scoped persistence, the requested behavior, Render/Vercel configuration, and local setup documentation.",
+  "scope": [
+    "frontend",
+    "backend",
+    "generic"
+  ],
+  "status": "answering",
+  "questions": [
+    {
+      "id": "F1",
+      "kit": "frontend",
+      "field": "target.framework",
+      "title": "Frontend framework version",
+      "question": "Confirm the React + Vite target and choose the React major version to pin. Vite is the build tool; React is the UI framework.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "React 19 + Vite",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "React + Vite (major version not specified)",
+      "answer": {
+        "value": "React + Vite (major version not specified)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "React 19 + Vite",
+          "label": "React 19 + Vite"
+        },
+        {
+          "value": "React 18 + Vite",
+          "label": "React 18 + Vite"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F2",
+      "kit": "frontend",
+      "field": "target.component_library",
+      "title": "UI component library",
+      "question": "Which component library should the React UI use? Choosing none means build accessible components with CSS and preserve the existing visual style.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "No component library; custom React/CSS",
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "No component library; custom React/CSS",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "No component library; custom React/CSS",
+          "label": "No component library; custom React/CSS"
+        },
+        {
+          "value": "MUI",
+          "label": "Material UI (MUI)"
+        },
+        {
+          "value": "Ant Design",
+          "label": "Ant Design"
+        },
+        {
+          "value": "Chakra UI",
+          "label": "Chakra UI"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F3",
+      "kit": "frontend",
+      "field": "visual.screenshots",
+      "title": "Current UI references",
+      "question": "Provide screenshot paths/URLs or confirm there are none and implementation should derive the UI from existing application files. The coordinator will not inspect secret files.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": null,
+        "source": "skipped"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "F4",
+      "kit": "frontend",
+      "field": "visual.design_system",
+      "title": "Design system",
+      "question": "Confirm how the new frontend should derive its visual design and tokens.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "Match existing UI as closely as practical using existing styles",
+      "default": "match existing pixel-by-pixel using extracted CSS custom properties",
+      "prefilled": true,
+      "prefilled_value": "Preserve current responsive UI and existing visual style as closely as practical",
+      "answer": {
+        "value": "Preserve current responsive UI and existing visual style as closely as practical",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Match existing UI as closely as practical using existing styles",
+          "label": "Match existing UI as closely as practical using existing styles"
+        },
+        {
+          "value": "Use a new design system (describe in Other)",
+          "label": "Use a new design system (describe in Other)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F5",
+      "kit": "frontend",
+      "field": "compliance.accessibility",
+      "title": "Accessibility target",
+      "question": "Which accessibility standard should the new UI target?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "WCAG 2.1 AA",
+      "default": "WCAG 2.1 AA",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "WCAG 2.1 AA",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "WCAG 2.1 AA",
+          "label": "WCAG 2.1 AA"
+        },
+        {
+          "value": "WCAG 2.2 AA",
+          "label": "WCAG 2.2 AA"
+        },
+        {
+          "value": "No formal standard",
+          "label": "No formal standard"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F6",
+      "kit": "frontend",
+      "field": "compatibility.browsers",
+      "title": "Browser support",
+      "question": "Which browser support target should be used?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": "Modern evergreen browsers (latest 2 major versions)",
+      "default": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Modern evergreen browsers (latest 2 major versions)",
+          "label": "Modern evergreen browsers (latest 2 major versions)"
+        },
+        {
+          "value": "Other (specify)",
+          "label": "Other (specify)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F7",
+      "kit": "frontend",
+      "field": "responsive.breakpoints",
+      "title": "Responsive behavior",
+      "question": "Confirm the responsive strategy for the new UI.",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "Mobile-first; preserve current responsive behavior",
+      "default": "mobile-first using existing breakpoints detected from codebase",
+      "prefilled": true,
+      "prefilled_value": "Preserve responsive UI",
+      "answer": {
+        "value": "Preserve responsive UI",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Mobile-first; preserve current responsive behavior",
+          "label": "Mobile-first; preserve current responsive behavior"
+        },
+        {
+          "value": "Desktop-first",
+          "label": "Desktop-first"
+        },
+        {
+          "value": "Other (specify)",
+          "label": "Other (specify)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F8",
+      "kit": "frontend",
+      "field": "i18n.locales",
+      "title": "Languages/locales",
+      "question": "Which internationalization locales are in scope?",
+      "importance": "optional",
+      "impact": 1,
+      "recommended": null,
+      "default": "preserve current locales; keep existing i18n library if present",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "preserve current locales; keep existing i18n library if present",
+        "source": "default"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "F9",
+      "kit": "frontend",
+      "field": "state_mgmt.preference",
+      "title": "Frontend state management",
+      "question": "Choose a client-side state approach, or leave this to implementation based on the app's requirements.",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": "Minimal React state plus a server-state library as needed",
+      "default": "preserve existing pattern if identifiable; otherwise recommend minimal (component state + server-state library)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "preserve existing pattern if identifiable; otherwise recommend minimal (component state + server-state library)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Minimal React state plus a server-state library as needed",
+          "label": "Minimal React state plus a server-state library as needed"
+        },
+        {
+          "value": "Redux Toolkit",
+          "label": "Redux Toolkit"
+        },
+        {
+          "value": "Let implementation choose",
+          "label": "Let implementation choose"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F10",
+      "kit": "frontend",
+      "field": "routing.preference",
+      "title": "Frontend routing",
+      "question": "Choose a routing library or allow the implementation to use the standard React router.",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": "React Router",
+      "default": "use the de-facto router for the chosen target framework",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "use the de-facto router for the chosen target framework",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "React Router",
+          "label": "React Router"
+        },
+        {
+          "value": "No router; single-page view",
+          "label": "No router; single-page view"
+        },
+        {
+          "value": "Let implementation choose the de-facto React router",
+          "label": "Let implementation choose the de-facto React router"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B1",
+      "kit": "backend",
+      "field": "target.framework",
+      "title": "Backend framework version",
+      "question": "Confirm the FastAPI target and choose whether to use the current stable release compatible with the project's Python runtime or specify a version.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "FastAPI current stable compatible release",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "FastAPI (version not specified)",
+      "answer": {
+        "value": "FastAPI (version not specified)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "FastAPI current stable compatible release",
+          "label": "FastAPI current stable compatible release"
+        },
+        {
+          "value": "Specify version in Other",
+          "label": "Specify version in Other"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B2",
+      "kit": "backend",
+      "field": "api.contract_preservation",
+      "title": "API contract policy",
+      "question": "Which policy should apply to existing external API contracts? The current product is Streamlit; if there are no external API clients, select that and the API can be designed for the new frontend.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "No existing external API clients; design API for new frontend",
+      "default": "must preserve",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "must preserve",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Must preserve existing contracts",
+          "label": "Must preserve existing contracts"
+        },
+        {
+          "value": "No existing external API clients; design API for new frontend",
+          "label": "No existing external API clients; design API for new frontend"
+        },
+        {
+          "value": "Can break with versioning",
+          "label": "Can break with versioning"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B3",
+      "kit": "backend",
+      "field": "data.migration_strategy",
+      "title": "MongoDB data strategy",
+      "question": "Confirm how existing MongoDB collections and saved user data should be handled during the rewrite.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "No schema/data migration; retain current collections and data",
+      "default": "TBD / assess in research phase",
+      "prefilled": true,
+      "prefilled_value": "Preserve owner-scoped MongoDB persistence and existing saved tracks/playlists/recent history",
+      "answer": {
+        "value": "Preserve owner-scoped MongoDB persistence and existing saved tracks/playlists/recent history",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "No schema/data migration; retain current collections and data",
+          "label": "No schema/data migration; retain current collections and data"
+        },
+        {
+          "value": "Assess compatibility before choosing",
+          "label": "Assess compatibility before choosing"
+        },
+        {
+          "value": "Migrate to a new schema",
+          "label": "Migrate to a new schema"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B4",
+      "kit": "backend",
+      "field": "auth.framework",
+      "title": "Authentication approach",
+      "question": "Confirm the Google sign-in/authentication approach. Do not provide credentials or secrets.",
+      "importance": "recommended",
+      "impact": 4,
+      "recommended": "Preserve the existing secure Google sign-in mechanism",
+      "default": "preserve existing auth mechanism; detect from codebase",
+      "prefilled": true,
+      "prefilled_value": "Preserve secure Google sign-in; do not enable development auth bypass by default",
+      "answer": {
+        "value": "Preserve secure Google sign-in; do not enable development auth bypass by default",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve the existing secure Google sign-in mechanism",
+          "label": "Preserve the existing secure Google sign-in mechanism"
+        },
+        {
+          "value": "Use a different identity provider (specify in Other)",
+          "label": "Use a different identity provider (specify in Other)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B5",
+      "kit": "backend",
+      "field": "nfr.sla",
+      "title": "Performance expectations",
+      "question": "Specify API latency/availability targets, or use the existing production baseline without regression.",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": null,
+      "default": "match current production baseline; no regression",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "match current production baseline; no regression",
+        "source": "default"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "G1",
+      "kit": "generic",
+      "field": "success.definition",
+      "title": "Success criteria",
+      "question": "Confirm the definition of done for this migration.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": "feature parity with the current system; all existing user-facing behaviors preserved",
+      "prefilled": true,
+      "prefilled_value": "Implement the split Vercel React+Vite / Render FastAPI architecture, preserve the listed existing behaviors as completely as practical, provide configuration/docs/local dev flow, test and validate; do not deploy or commit",
+      "answer": {
+        "value": "Implement the split Vercel React+Vite / Render FastAPI architecture, preserve the listed existing behaviors as completely as practical, provide configuration/docs/local dev flow, test and validate; do not deploy or commit",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "G2",
+      "kit": "generic",
+      "field": "out_of_scope",
+      "title": "Out-of-scope boundaries",
+      "question": "Confirm exclusions and scope boundaries.",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": null,
+      "default": "no explicit exclusions; agent will infer from project structure",
+      "prefilled": true,
+      "prefilled_value": "Do not deploy externally, request credentials, commit changes, or modify secret files; legacy Streamlit can remain for compatibility",
+      "answer": {
+        "value": "Do not deploy externally, request credentials, commit changes, or modify secret files; legacy Streamlit can remain for compatibility",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "G3",
+      "kit": "generic",
+      "field": "existing_tests.posture",
+      "title": "Existing test policy",
+      "question": "How should existing tests be treated while adding validation for the new architecture?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "Must pass",
+      "default": "must pass",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "must pass",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Must pass",
+          "label": "Must pass"
+        },
+        {
+          "value": "Can rewrite with equivalent coverage",
+          "label": "Can rewrite with equivalent coverage"
+        },
+        {
+          "value": "Write new tests; existing suite may be ignored",
+          "label": "Write new tests; existing suite may be ignored"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G4",
+      "kit": "generic",
+      "field": "target.output_location",
+      "title": "Rewrite output location",
+      "question": "Where should the new React/FastAPI deployment architecture be added?",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "in-place (current workspace)",
+      "default": "new sibling directory: musico-recommendation-engine-main-new",
+      "prefilled": true,
+      "prefilled_value": "in-place (current workspace)",
+      "answer": {
+        "value": "in-place (current workspace)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "in-place (current workspace)",
+          "label": "In-place (current workspace)"
+        },
+        {
+          "value": "new sibling directory: musico-recommendation-engine-main-new",
+          "label": "New sibling directory: musico-recommendation-engine-main-new"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G5",
+      "kit": "generic",
+      "field": "constraints.additional",
+      "title": "Additional constraints",
+      "question": "Add any additional constraints not already covered, or confirm the prefilled requirements.",
+      "importance": "optional",
+      "impact": 3,
+      "recommended": null,
+      "default": "None beyond the decisions listed in this specification.",
+      "prefilled": true,
+      "prefilled_value": "Respect the request: preserve the requirements.txt UTF-16 encoding/content if feasible while adding deployable API runtime deps separately so Render does not install unrelated packages; do not read/print/modify .env, .streamlit/secrets.toml or other secret values; no git commits; don't add tracking markdown; make React+Vite/Vercel and Python FastAPI/Render split deployable; maintain owner-scoped MongoDB data and production auth; no deployment/credentials.",
+      "answer": {
+        "value": "Respect the request: preserve the requirements.txt UTF-16 encoding/content if feasible while adding deployable API runtime deps separately so Render does not install unrelated packages; do not read/print/modify .env, .streamlit/secrets.toml or other secret values; no git commits; don't add tracking markdown; make React+Vite/Vercel and Python FastAPI/Render split deployable; maintain owner-scoped MongoDB data and production auth; no deployment/credentials.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    }
+  ]
+}

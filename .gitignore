@@ -1,0 +1,32 @@
+# Local secrets and environment configuration.
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python bytecode, virtual environments, and tool caches.
+__pycache__/
+*.pyc
+*.pyd
+.venv/
+**/.venv/
+venv/
+env/
+.cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.db
+
+# Generated build, test, and runtime output.
+build/
+dist/
+htmlcov/
+*.egg-info/
+*.log
+
+# Local editor and operating-system files.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
