@@ -7,6 +7,8 @@ services:
     startCommand: python run.py --server.address 0.0.0.0 --server.port $PORT --server.headless true --browser.gatherUsageStats false
     healthCheckPath: /_stcore/health
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
       - key: MUSICO_ENV
         value: production
       - key: MUSICO_DEV_AUTH_BYPASS
