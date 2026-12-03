@@ -2,6 +2,7 @@ from html import escape
 
 import streamlit as st
 
+from backend.components.track_card_click import render_track_card_click_bridge
 from backend.features import TRACK_TAG_OPTIONS, sort_tracks
 
 
@@ -40,6 +41,8 @@ def _toggle_library_track_tag(video_id, tag, initial_tags, save_tags):
 
 
 def render(actions):
+    render_track_card_click_bridge()
+
     get_saved_tracks = actions.get_saved_tracks
     get_playlists = actions.get_playlists
     playlist_col = actions.playlist_col
@@ -128,6 +131,7 @@ def render(actions):
             for index, song in enumerate(saved_songs):
                 add_playlist_key = f"library_{song['videoId']}"
                 with st.container(key=f"library_track_row_{index}_{song['videoId']}"):
+                    play_key = f"library_page_play_{index}_{song['videoId']}"
                     track_col, actions_col = st.columns([7.7, 2.3], gap="small")
                     with track_col:
                         existing_tags = song.get("tags", [])
@@ -144,7 +148,9 @@ def render(actions):
                         )
                         st.markdown(
                             f"""
-                            <div class="library-track-info">
+                            <div class="library-track-info" role="button" tabindex="0"
+                                 aria-label="Play {escape(song.get('title', 'Unknown track'), quote=True)}"
+                                 data-musico-play-button-key="{escape(play_key, quote=True)}">
                                 <img src="{escape(song.get('thumb', ''), quote=True)}" alt="">
                                 <div class="library-track-copy">
                                     <strong>{escape(song.get('title', 'Unknown track'))}</strong>
@@ -160,7 +166,7 @@ def render(actions):
                             with play_col:
                                 if st.button(
                                     "▶",
-                                    key=f"library_page_play_{index}_{song['videoId']}",
+                                    key=play_key,
                                     help=f"Play {song.get('title', 'track')}",
                                     use_container_width=True,
                                 ):

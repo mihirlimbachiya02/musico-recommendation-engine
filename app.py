@@ -113,6 +113,12 @@ if "results_query" not in st.session_state:
     st.session_state.results_query = ""
 if "play_queue" not in st.session_state:
     st.session_state.play_queue = []
+if "persistent_player_history" not in st.session_state:
+    st.session_state.persistent_player_history = []
+if "persistent_player_forward" not in st.session_state:
+    st.session_state.persistent_player_forward = []
+if "background_player_autoplay_track_id" not in st.session_state:
+    st.session_state.background_player_autoplay_track_id = None
 if "search_filter" not in st.session_state:
     st.session_state.search_filter = "Songs"
 if "search_language" not in st.session_state:
@@ -205,9 +211,12 @@ def listen_to_track(track):
 
 
 def play_track(track):
+    track = {**track, "item_type": "track"}
     st.session_state.selected_track = track
     st.session_state.results = [track]
     st.session_state.results_query = ""
+    st.session_state.search_value = ""
+    st.session_state.background_player_autoplay_track_id = track["videoId"]
     st.session_state.last_history_video_id = None
     st.session_state.scroll_to_now_playing = True
     navigate_to("results", track_id=track["videoId"])
@@ -241,6 +250,98 @@ def play_next_queued():
         return
     next_track = queue.pop(0)
     play_track(next_track)
+
+
+def _push_player_history(history, track):
+    if not track or not track.get("videoId"):
+        return
+    if history and history[-1].get("videoId") == track["videoId"]:
+        return
+    history.append(track)
+    del history[:-100]
+
+
+def _remember_persistent_track(track):
+    current_track = st.session_state.get("persistent_player_track")
+    if current_track and current_track.get("videoId") != track.get("videoId"):
+        _push_player_history(st.session_state.persistent_player_history, current_track)
+        st.session_state.persistent_player_forward = []
+    st.session_state.persistent_player_track = track
+
+
+def _set_background_player_track(track):
+    st.session_state.persistent_player_track = track
+    st.session_state.selected_track = track
+    st.session_state.last_history_video_id = (
+        track["videoId"] if record_play(track) else None
+    )
+    st.session_state.scroll_to_now_playing = False
+    st.session_state.background_player_autoplay_track_id = track["videoId"]
+
+
+def play_background_previous():
+    current_track = st.session_state.get("persistent_player_track")
+    history = st.session_state.persistent_player_history
+    previous_track = history.pop() if history else None
+
+    if not previous_track:
+        recent_tracks = get_recently_played()
+        current_video_id = (current_track or {}).get("videoId")
+        current_index = next(
+            (
+                index
+                for index, track in enumerate(recent_tracks)
+                if track.get("videoId") == current_video_id
+            ),
+            -1,
+        )
+        older_tracks = recent_tracks[current_index + 1 :] if current_index >= 0 else recent_tracks
+        previous_track = next(
+            (
+                track
+                for track in older_tracks
+                if track.get("videoId") and track.get("videoId") != current_video_id
+            ),
+            None,
+        )
+
+    if not previous_track:
+        st.toast("There is no previous track to play")
+        return
+
+    _push_player_history(st.session_state.persistent_player_forward, current_track)
+    _set_background_player_track(previous_track)
+
+
+def play_background_next():
+    current_track = st.session_state.get("persistent_player_track")
+    forward_tracks = st.session_state.persistent_player_forward
+    queue = st.session_state.play_queue
+    next_track = forward_tracks.pop() if forward_tracks else None
+
+    if not next_track and queue:
+        next_track = queue.pop(0)
+
+    if not next_track:
+        current_video_id = (current_track or {}).get("videoId")
+        results = st.session_state.results
+        current_index = next(
+            (
+                index
+                for index, track in enumerate(results)
+                if track.get("videoId") == current_video_id
+            ),
+            -1,
+        )
+        if current_index >= 0 and current_index + 1 < len(results):
+            next_track = results[current_index + 1]
+
+    if not next_track:
+        st.toast("There is no next track in your queue or current results")
+        return
+
+    _push_player_history(st.session_state.persistent_player_history, current_track)
+    _set_background_player_track(next_track)
 
 
 def open_artist(artist_id, artist_name=""):
@@ -286,6 +387,8 @@ page_actions = SimpleNamespace(
     get_saved_tracks=get_saved_tracks,
     listen_to_track=listen_to_track,
     play_track=play_track,
+    play_background_previous=play_background_previous,
+    play_background_next=play_background_next,
     enqueue_track=enqueue_track,
     remove_queued_track=remove_queued_track,
     play_next_queued=play_next_queued,
@@ -500,6 +603,32 @@ if triggered_query and (
 ):
     open_results(triggered_query)
 
+is_catalog_results_page = bool(
+    st.session_state.results
+    and st.session_state.results[0].get("item_type") != "track"
+    and not st.session_state.selected_track
+)
+player_page_visible = (
+    st.session_state.page == "results" and not is_catalog_results_page
+)
+if player_page_visible and st.session_state.results:
+    active_track = (
+        st.session_state.selected_track
+        or st.session_state.get("persistent_player_track")
+        or st.session_state.results[0]
+    )
+    if active_track.get("videoId"):
+        _remember_persistent_track(active_track)
+elif (
+    st.session_state.selected_track
+    and st.session_state.selected_track.get("videoId")
+    and not st.session_state.get("persistent_player_track")
+):
+    _remember_persistent_track(st.session_state.selected_track)
+
+with st.container(key="persistent_player_page"):
+    render_player(page_actions, visible=player_page_visible)
+
 if st.session_state.page == "home":
     render_home(page_actions)
 elif st.session_state.page == "library":
@@ -510,8 +639,5 @@ elif st.session_state.page == "artist_detail":
     render_artist_detail(page_actions)
 elif st.session_state.page == "album_detail":
     render_album_detail(page_actions)
-else:
-    if st.session_state.results and st.session_state.results[0].get("item_type") != "track":
-        render_catalog_results(page_actions)
-    else:
-        render_player(page_actions)
+elif is_catalog_results_page:
+    render_catalog_results(page_actions)

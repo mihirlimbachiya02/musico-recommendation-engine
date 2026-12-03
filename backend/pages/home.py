@@ -4,6 +4,8 @@ import random
 
 import streamlit as st
 
+from backend.components.track_card_click import render_track_card_click_bridge
+
 
 def _render_horizontal_carousel_controls(
     carousel_key,
@@ -120,6 +122,8 @@ def render(actions):
     save_track_from_button = actions.save_track_from_button
     enqueue_track = actions.enqueue_track
     play_track = actions.play_track
+
+    render_track_card_click_bridge()
 
     saved_tracks = get_saved_tracks()
     recent_tracks = get_recently_played(12)
@@ -273,10 +277,13 @@ def render(actions):
         with st.container(key="daily_mix_carousel"):
             with st.container(key="daily_mix_list"):
                 for track in daily_mix[:8]:
+                    play_key = f"daily_mix_play_{track['videoId']}"
                     with st.container(key=f"daily_mix_item_{track['videoId']}"):
                         st.markdown(
                             f"""
-                            <div class="track-card">
+                            <div class="track-card" role="button" tabindex="0"
+                                 aria-label="Play {escape(track.get('title', 'Unknown Track'), quote=True)}"
+                                 data-musico-play-button-key="{escape(play_key, quote=True)}">
                                 <img src="{escape(track.get('thumb', ''), quote=True)}" alt="">
                                 <strong>{escape(track.get('title', 'Unknown Track')[:42])}</strong>
                                 <span>{escape(track.get('artist', 'Unknown Artist')[:40])}</span>
@@ -289,7 +296,7 @@ def render(actions):
                             with play_col:
                                 st.button(
                                     "Listen",
-                                    key=f"daily_mix_play_{track['videoId']}",
+                                    key=play_key,
                                     use_container_width=True,
                                     on_click=play_track,
                                     args=(track,),
@@ -322,10 +329,13 @@ def render(actions):
         with st.container(key="recent_tracks_carousel"):
             with st.container(key="recent_tracks_list"):
                 for index, track in enumerate(unique_recent[:8]):
+                    play_key = f"recent_play_{index}_{track['videoId']}"
                     with st.container(key=f"recent_track_item_{track['videoId']}"):
                         st.markdown(
                             f"""
-                            <div class="track-card">
+                            <div class="track-card" role="button" tabindex="0"
+                                 aria-label="Play {escape(track.get('title', 'Unknown Track'), quote=True)}"
+                                 data-musico-play-button-key="{escape(play_key, quote=True)}">
                                 <img src="{escape(track.get('thumb', ''), quote=True)}" alt="">
                                 <strong>{escape(track.get('title', 'Unknown Track')[:42])}</strong>
                                 <span>{escape(track.get('artist', 'Unknown Artist')[:40])}</span>
@@ -338,7 +348,7 @@ def render(actions):
                             with listen_col:
                                 st.button(
                                     "Listen again",
-                                    key=f"recent_play_{index}_{track['videoId']}",
+                                    key=play_key,
                                     use_container_width=True,
                                     on_click=play_track,
                                     args=(track,),

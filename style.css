@@ -1400,6 +1400,66 @@ iframe,
     border-radius: 17px;
 }
 
+.st-key-persistent_player_page {
+    position: fixed !important;
+    top: 0;
+    left: -10000px;
+    z-index: 1200;
+    width: 100vw;
+    pointer-events: none;
+}
+
+.stApp:has(.player-page-visible-marker) .st-key-persistent_player_page {
+    position: relative !important;
+    top: auto;
+    left: auto;
+    z-index: auto;
+    width: auto;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.st-key-background_player_controls {
+    position: fixed !important;
+    top: 0;
+    left: -10000px;
+    z-index: 1200;
+    width: min(360px, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.stApp:not(:has(.player-page-visible-marker)) .st-key-background_player_controls {
+    top: auto;
+    right: 1rem;
+    bottom: 1rem;
+    left: auto;
+    pointer-events: auto;
+}
+
+.stApp:not(:has(.player-page-visible-marker)):has(.st-key-background_player_controls) .block-container {
+    padding-bottom: 7rem !important;
+}
+
+.st-key-background_player_controls [data-testid="stIFrame"] {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.st-key-background_player_actions {
+    position: fixed !important;
+    top: 0;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+[data-testid="stElementContainer"]:has(.player-page-visible-marker),
+.player-page-visible-marker {
+    display: none !important;
+}
+
 .track-card {
     min-height: 250px;
     margin-bottom: 0.55rem;
@@ -1408,6 +1468,21 @@ iframe,
     border-radius: 16px;
     background: linear-gradient(145deg, rgba(24, 25, 34, 0.96), rgba(16, 17, 23, 0.96));
     transition: 0.2s ease;
+}
+
+.track-card[role="button"] {
+    cursor: pointer;
+}
+
+.track-card[role="button"]:hover {
+    border-color: rgba(239, 71, 111, 0.36);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.track-card[role="button"]:focus-visible,
+.library-track-info[role="button"]:focus-visible {
+    outline: 2px solid rgba(239, 71, 111, 0.82);
+    outline-offset: 3px;
 }
 
 [data-testid="stMain"] [class*="st-key-daily_mix_list"],
@@ -1720,6 +1795,14 @@ div[class*="st-key-home_track_actions_"] [class*="st-key-home_listen_"] button {
     gap: 0.85rem;
     min-width: 0;
     min-height: 62px;
+}
+
+.library-track-info[role="button"] {
+    cursor: pointer;
+}
+
+.library-track-info[role="button"]:hover .library-track-copy strong {
+    color: #ff829b;
 }
 
 .library-track-info img {
@@ -2675,6 +2758,12 @@ div[class*="st-key-library_clear_confirmation"] [data-testid="column"]:first-chi
         margin: 1rem 0 0.6rem;
     }
 
+    .stApp:not(:has(.player-page-visible-marker)) .st-key-background_player_controls {
+        right: 0.65rem;
+        bottom: 0.65rem;
+        width: min(360px, calc(100vw - 1.3rem));
+    }
+
     [data-testid="stForm"]:has([class*="st-key-search_input"]) {
         padding: 0.3rem !important;
         border-radius: 16px !important;
@@ -2987,22 +3076,6 @@ div[class*="st-key-library_clear_confirmation"] [data-testid="column"]:first-chi
         border-radius: 12px;
     }
 
-    .track-meta {
-        min-height: 0;
-        margin-bottom: 0.35rem;
-    }
-
-    .track-meta h2 {
-        font-size: clamp(1.55rem, 7vw, 2rem);
-        line-height: 1.08;
-        overflow-wrap: anywhere;
-    }
-
-    .track-meta p {
-        margin-top: 0.3rem;
-        font-size: 0.9rem;
-    }
-
     [class*="st-key-player_video"] [data-testid="stElementContainer"]:has(> [data-testid="stIFrame"]) {
         height: calc((100vw - 32px) * 0.5625) !important;
         min-height: 0 !important;
@@ -3021,6 +3094,22 @@ div[class*="st-key-library_clear_confirmation"] [data-testid="column"]:first-chi
         height: 100% !important;
     }
 
+    .track-meta {
+        min-height: 0;
+        margin-bottom: 0.35rem;
+    }
+
+    .track-meta h2 {
+        font-size: clamp(1.55rem, 7vw, 2rem);
+        line-height: 1.08;
+        overflow-wrap: anywhere;
+    }
+
+    .track-meta p {
+        margin-top: 0.3rem;
+        font-size: 0.9rem;
+    }
+
     [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(.player-track-hero) {
         gap: 0.75rem !important;
     }
@@ -3030,7 +3119,9 @@ div[class*="st-key-library_clear_confirmation"] [data-testid="column"]:first-chi
     }
 
     .player-embed-caption {
-        margin: 0 !important;
+        display: flow-root;
+        min-height: 2.8em;
+        margin: 0 0 1rem !important;
         color: var(--muted);
         font-size: 0.75rem;
         line-height: 1.4;
