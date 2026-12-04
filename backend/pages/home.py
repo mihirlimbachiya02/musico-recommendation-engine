@@ -282,8 +282,8 @@ def render(actions):
                         st.markdown(
                             f"""
                             <div class="track-card" role="button" tabindex="0"
-                                 aria-label="Play {escape(track.get('title', 'Unknown Track'), quote=True)}"
-                                 data-musico-play-button-key="{escape(play_key, quote=True)}">
+                                aria-label="Play {escape(track.get('title', 'Unknown Track'), quote=True)}"
+                                data-musico-play-button-key="{escape(play_key, quote=True)}">
                                 <img src="{escape(track.get('thumb', ''), quote=True)}" alt="">
                                 <strong>{escape(track.get('title', 'Unknown Track')[:42])}</strong>
                                 <span>{escape(track.get('artist', 'Unknown Artist')[:40])}</span>
@@ -334,8 +334,8 @@ def render(actions):
                         st.markdown(
                             f"""
                             <div class="track-card" role="button" tabindex="0"
-                                 aria-label="Play {escape(track.get('title', 'Unknown Track'), quote=True)}"
-                                 data-musico-play-button-key="{escape(play_key, quote=True)}">
+                                aria-label="Play {escape(track.get('title', 'Unknown Track'), quote=True)}"
+                                data-musico-play-button-key="{escape(play_key, quote=True)}">
                                 <img src="{escape(track.get('thumb', ''), quote=True)}" alt="">
                                 <strong>{escape(track.get('title', 'Unknown Track')[:42])}</strong>
                                 <span>{escape(track.get('artist', 'Unknown Artist')[:40])}</span>

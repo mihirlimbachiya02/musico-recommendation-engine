@@ -868,6 +868,7 @@ html, body, [class*="css"] {
 }
 
 [data-testid="stMain"] [class*="st-key-home_discovery_actions"] .stButton button {
+    margin-top: -2rem;
     min-height: 38px;
     height: 38px;
     padding: 0 0.7rem !important;
